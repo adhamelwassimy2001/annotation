@@ -36,10 +36,11 @@ def launch(client):
 
     login_btn = widgets.Button(
         description="Load my sheet",
-        style={"button_color": "#2c3e50"},
-        layout=widgets.Layout(height="36px", width="160px")
+        layout=widgets.Layout(height="40px", width="180px")
     )
-    login_btn.style.font_weight = "bold"
+    login_btn.style.button_color = "#2471a3"
+    login_btn.style.text_color   = "#ffffff"
+    login_btn.style.font_weight  = "bold"
 
     login_status = widgets.Output()
 
@@ -219,16 +220,19 @@ def _make_ui(sheet, rows,
 
     save_btn = widgets.Button(
         description="✓  Save and continue",
-        style={"button_color": "#2c3e50"},
-        layout=widgets.Layout(height="40px", width="200px")
+        layout=widgets.Layout(height="44px", width="220px")
     )
-    save_btn.style.font_weight = "bold"
+    save_btn.style.button_color = "#1e8449"   # strong green
+    save_btn.style.text_color   = "#ffffff"   # white text
+    save_btn.style.font_weight  = "bold"
 
     skip_btn = widgets.Button(
         description="Skip (no label)",
-        style={"button_color": "#cccccc"},
-        layout=widgets.Layout(height="40px", width="160px")
+        layout=widgets.Layout(height="44px", width="180px")
     )
+    skip_btn.style.button_color = "#c0392b"   
+    skip_btn.style.text_color   = "#ffffff"   
+    skip_btn.style.font_weight  = "bold"
 
     status = widgets.Output()
 
