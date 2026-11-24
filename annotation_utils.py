@@ -237,45 +237,43 @@ def _make_ui(sheet, rows,
     status = widgets.Output()
 
     def save(b):
-        with status:
-            clear_output()
+        level1       = radio_l1.value
+        level2       = ", ".join(l for l, cb in checkboxes.items() if cb.value)
+        explicitness = radio_ex.value
+        confidence   = radio_conf.value
 
-            level1 = radio_l1.value
-            if not level1:
-                print("⚠️  Please select a Level 1 label.")
-                return
+        error = None
+        if not level1:
+            error = "⚠️  Please select a Level 1 label."
+        elif not level2:
+            error = "⚠️  Please select at least one Level 2 label."
+        elif not explicitness:
+            error = "⚠️  Please select an Explicitness option."
+        elif not confidence:
+            error = "⚠️  Please select your Annotator Confidence."
 
-            level2 = ", ".join(l for l, cb in checkboxes.items() if cb.value)
-            if not level2:
-                print("⚠️  Please select at least one Level 2 label.")
-                return
+        if error:
+            with status:
+                clear_output()
+                print(error)
+            return
 
-            explicitness = radio_ex.value
-            if not explicitness:
-                print("⚠️  Please select an Explicitness option.")
-                return
+        sheet_row = current_ref[0] + 2
+        sheet.update_cell(sheet_row, ANNOTATION_COL,  level1)
+        sheet.update_cell(sheet_row, ANNOTATION_COL2, level2)
+        sheet.update_cell(sheet_row, ANNOTATION_COL3, explicitness)
+        sheet.update_cell(sheet_row, ANNOTATION_COL4, confidence)
 
-            confidence = radio_conf.value
-            if not confidence:
-                print("⚠️  Please select your Annotator Confidence.")
-                return
+        rows[current_ref[0]][annotation_key]  = level1
+        rows[current_ref[0]][annotation_key2] = level2
+        rows[current_ref[0]][annotation_key3] = explicitness
+        rows[current_ref[0]][annotation_key4] = confidence
 
-            sheet_row = current_ref[0] + 2
-            sheet.update_cell(sheet_row, ANNOTATION_COL,  level1)
-            sheet.update_cell(sheet_row, ANNOTATION_COL2, level2)
-            sheet.update_cell(sheet_row, ANNOTATION_COL3, explicitness)
-            sheet.update_cell(sheet_row, ANNOTATION_COL4, confidence)
-
-            rows[current_ref[0]][annotation_key]  = level1
-            rows[current_ref[0]][annotation_key2] = level2
-            rows[current_ref[0]][annotation_key3] = explicitness
-            rows[current_ref[0]][annotation_key4] = confidence
-
-            current_ref[0] += 1
-            _advance(sheet, rows,
-                     annotation_key, annotation_key2,
-                     annotation_key3, annotation_key4,
-                     text_key, annotator_name, current_ref)
+        current_ref[0] += 1
+        _advance(sheet, rows,
+                 annotation_key, annotation_key2,
+                 annotation_key3, annotation_key4,
+                 text_key, annotator_name, current_ref)
 
     def skip(b):
         sheet_row = current_ref[0] + 2
