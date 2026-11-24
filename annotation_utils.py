@@ -27,6 +27,7 @@ def find_resume_index(rows, annotation_key):
     return len(rows) - 1
 
 def launch(client):
+    container = widgets.VBox()
     email_input = widgets.Text(
         placeholder="Enter your Gmail address",
         description="Your email:",
@@ -46,33 +47,36 @@ def launch(client):
 
     def on_login(b):
         email = email_input.value.strip().lower()
-        with login_status:
-            clear_output()
-            if email not in ANNOTATOR_SHEETS:
-                print(f"⚠️  Email '{email}' not found. Check with your supervisor.")
-                return
-            try:
-                spreadsheet     = client.open_by_url(ANNOTATOR_SHEETS[email])
-                sheet           = spreadsheet.worksheet(WORKSHEET_NAME)
-                rows            = sheet.get_all_records()
-                keys            = list(rows[0].keys()) if rows else []
-                annotation_key  = keys[ANNOTATION_COL - 1]
-                annotation_key2 = keys[ANNOTATION_COL2 - 1]
-                annotation_key3 = keys[ANNOTATION_COL3 - 1]
-                annotation_key4 = keys[ANNOTATION_COL4 - 1]
-                text_key        = keys[1]
-                current_ref     = [find_resume_index(rows, annotation_key)]
 
-                clear_output(wait=True)
-                display(_make_ui(sheet, rows,
-                                 annotation_key, annotation_key2,
-                                 annotation_key3, annotation_key4,
-                                 text_key, email, current_ref))
-            except Exception as e:
+        if email not in ANNOTATOR_SHEETS:
+            with login_status:
+                clear_output()
+                print(f"⚠️  Email '{email}' not found. Check with your supervisor.")
+            return
+
+        try:
+            spreadsheet     = client.open_by_url(ANNOTATOR_SHEETS[email])
+            sheet           = spreadsheet.worksheet(WORKSHEET_NAME)
+            rows            = sheet.get_all_records()
+            keys            = list(rows[0].keys()) if rows else []
+            annotation_key  = keys[ANNOTATION_COL - 1]
+            annotation_key2 = keys[ANNOTATION_COL2 - 1]
+            annotation_key3 = keys[ANNOTATION_COL3 - 1]
+            annotation_key4 = keys[ANNOTATION_COL4 - 1]
+            text_key        = keys[1]
+            current_ref     = [find_resume_index(rows, annotation_key)]
+
+            container.children = [_make_ui(container, sheet, rows,
+                                           annotation_key, annotation_key2,
+                                           annotation_key3, annotation_key4,
+                                           text_key, email, current_ref)]
+        except Exception as e:
+            with login_status:
+                clear_output()
                 print(f"Error loading sheet: {e}")
 
     login_btn.on_click(on_login)
-    display(widgets.VBox([
+    login_screen = widgets.VBox([
         widgets.HTML("""
             <div style="background:#2c3e50; padding:16px; border-radius:8px; margin-bottom:12px">
                 <h2 style="color:white; margin:0; font-family:Helvetica">Annotation Tool</h2>
@@ -84,9 +88,12 @@ def launch(client):
         email_input,
         login_btn,
         login_status
-    ]))
+    ])
 
-def _make_ui(sheet, rows,
+    container.children = [login_screen]
+    display(container)
+
+def _make_ui(container, sheet, rows,
              annotation_key, annotation_key2,
              annotation_key3, annotation_key4,
              text_key, annotator_name, current_ref):
@@ -236,6 +243,23 @@ def _make_ui(sheet, rows,
 
     status = widgets.Output()
 
+    def go_next():
+        current_ref[0] += 1
+        if current_ref[0] < len(rows):
+            container.children = [_make_ui(container, sheet, rows,
+                                           annotation_key, annotation_key2,
+                                           annotation_key3, annotation_key4,
+                                           text_key, annotator_name, current_ref)]
+        else:
+            container.children = [widgets.HTML("""
+                <div style="background:#2c3e50; padding:24px;
+                            border-radius:8px; text-align:center">
+                    <h2 style="color:white; font-family:Helvetica">
+                         All records completed! Great work.
+                    </h2>
+                </div>
+            """)]
+
     def save(b):
         level1       = radio_l1.value
         level2       = ", ".join(l for l, cb in checkboxes.items() if cb.value)
@@ -269,21 +293,13 @@ def _make_ui(sheet, rows,
         rows[current_ref[0]][annotation_key3] = explicitness
         rows[current_ref[0]][annotation_key4] = confidence
 
-        current_ref[0] += 1
-        _advance(sheet, rows,
-                 annotation_key, annotation_key2,
-                 annotation_key3, annotation_key4,
-                 text_key, annotator_name, current_ref)
+        go_next()
 
     def skip(b):
         sheet_row = current_ref[0] + 2
         sheet.update_cell(sheet_row, ANNOTATION_COL, "skip")
         rows[current_ref[0]][annotation_key] = "skip"
-        current_ref[0] += 1
-        _advance(sheet, rows,
-                 annotation_key, annotation_key2,
-                 annotation_key3, annotation_key4,
-                 text_key, annotator_name, current_ref)
+        go_next()
 
     save_btn.on_click(save)
     skip_btn.on_click(skip)
@@ -297,23 +313,3 @@ def _make_ui(sheet, rows,
         [header, post_text, l1_box, l2_box, ex_box, conf_box, btn_row, status],
         layout=widgets.Layout(max_width="750px", padding="8px")
     )
-
-def _advance(sheet, rows,
-             annotation_key, annotation_key2,
-             annotation_key3, annotation_key4,
-             text_key, annotator_name, current_ref):
-    clear_output(wait=True)
-    if current_ref[0] < len(rows):
-        display(_make_ui(sheet, rows,
-                         annotation_key, annotation_key2,
-                         annotation_key3, annotation_key4,
-                         text_key, annotator_name, current_ref))
-    else:
-        display(widgets.HTML("""
-            <div style="background:#2c3e50; padding:24px;
-                        border-radius:8px; text-align:center">
-                <h2 style="color:white; font-family:Helvetica">
-                    All records completed! Great work. Thank you.
-                </h2>
-            </div>
-        """))
