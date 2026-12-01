@@ -241,6 +241,11 @@ def _make_ui(container, sheet, rows,
     skip_btn.style.text_color   = "#ffffff"   
     skip_btn.style.font_weight  = "bold"
 
+    back_btn = widgets.Button(
+        description="← Back",
+        layout=widgets.Layout(height="44px", width="120px"),
+        disabled=(current_ref[0] == 0)
+    )
     back_btn.style.button_color = "#34495e"
     back_btn.style.text_color   = "#ffffff"
     back_btn.style.font_weight  = "bold"
@@ -313,18 +318,10 @@ def _make_ui(container, sheet, rows,
         rows[current_ref[0]][annotation_key] = "skip"
         go_next()
 
-    back_btn = widgets.Button(
-        description="← Back",
-        layout=widgets.Layout(height="44px", width="120px"),
-        disabled=(current_ref[0] == 0)
-    )
-    back_btn.style.button_color = "#34495e"
-    back_btn.style.text_color   = "#ffffff"
-    back_btn.style.font_weight  = "bold"
 
+    back_btn.on_click(go_back)
     save_btn.on_click(save)
     skip_btn.on_click(skip)
-    back_btn.on_click(go_back)
 
     btn_row = widgets.HBox([back_btn, save_btn, skip_btn], layout=widgets.Layout(gap="12px"))
 
