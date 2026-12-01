@@ -241,6 +241,10 @@ def _make_ui(container, sheet, rows,
     skip_btn.style.text_color   = "#ffffff"   
     skip_btn.style.font_weight  = "bold"
 
+    back_btn.style.button_color = "#34495e"
+    back_btn.style.text_color   = "#ffffff"
+    back_btn.style.font_weight  = "bold"
+
     status = widgets.Output()
 
     def go_next():
@@ -259,6 +263,14 @@ def _make_ui(container, sheet, rows,
                     </h2>
                 </div>
             """)]
+
+    def go_back(b):
+        if current_ref[0] > 0:
+            current_ref[0] -= 1
+            container.children = [_make_ui(container, sheet, rows,
+                                           annotation_key, annotation_key2,
+                                           annotation_key3, annotation_key4,
+                                           text_key, annotator_name, current_ref)]
 
     def save(b):
         level1       = radio_l1.value
@@ -303,11 +315,9 @@ def _make_ui(container, sheet, rows,
 
     save_btn.on_click(save)
     skip_btn.on_click(skip)
+    back_btn.on_click(go_back)
 
-    btn_row = widgets.HBox(
-        [save_btn, skip_btn],
-        layout=widgets.Layout(gap="12px")
-    )
+    btn_row = widgets.HBox([back_btn, save_btn, skip_btn], layout=widgets.Layout(gap="12px"))
 
     return widgets.VBox(
         [header, post_text, l1_box, l2_box, ex_box, conf_box, btn_row, status],
