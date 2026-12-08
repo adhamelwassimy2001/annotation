@@ -1,16 +1,17 @@
 from IPython.display import display, clear_output
 import ipywidgets as widgets
+from gspread.utils import rowcol_to_a1
 
 LEVEL1_LABELS       = ["Mental health", "Physical health", "Environmental/Life", "Social", "Other"]
 LEVEL2_LABELS       = ["seeking information", "seeking emotional support", "seeking experienced matched support", "help giving", "no support request"]
-EXPLICITNESS_LABELS = ["Direct request", "Indirect request", "Mixed", "Not identifiable"]
+EXPLICITNESS_LABELS = ["Explicit request", "Implicit request", "Not identifiable"]
 CONFIDENCE_LABELS   = ["Low", "Medium", "High"]
 
 WORKSHEET_NAME  = "posts"
 ANNOTATION_COL  = 3   
 ANNOTATION_COL2 = 4   
-ANNOTATION_COL3 = 5   
-ANNOTATION_COL4 = 6   
+EXPL_START_COL = 5   
+ANNOTATION_COL4 = 10   
 
 ANNOTATOR_SHEETS = {
     "adhamcr80@gmail.com":   "https://docs.google.com/spreadsheets/d/1yCjM2mD4tdPhAvdMHYEj6J05OsZQ2B07qRwo2yfavUk/edit?gid=1271897301#gid=1271897301",
@@ -61,7 +62,7 @@ def launch(client):
             keys            = list(rows[0].keys()) if rows else []
             annotation_key  = keys[ANNOTATION_COL - 1]
             annotation_key2 = keys[ANNOTATION_COL2 - 1]
-            annotation_key3 = keys[ANNOTATION_COL3 - 1]
+            annotation_key3 = keys[EXPL_START_COL - 1 : EXPL_START_COL - 1 + len(LEVEL2_LABELS)]
             annotation_key4 = keys[ANNOTATION_COL4 - 1]
             text_key        = keys[1]
             current_ref     = [find_resume_index(rows, annotation_key)]
@@ -179,28 +180,53 @@ def _make_ui(container, sheet, rows,
         )
     )
 
+        # ── Explicitness: one group per selected Level 2 label ────────
     ex_label = widgets.HTML(value="""
         <div style="background:#eafaf1; padding:8px 12px; border-radius:6px; margin-bottom:4px">
-            <b style="font-family:Helvetica; color:#2c3e50">Explicitness of Support-Seeking — Select one</b>
+            <b style="font-family:Helvetica; color:#2c3e50">Explicitness of Support-Seeking — select one for each Level 2 label chosen</b>
         </div>
     """)
 
-    existing3 = str(row.get(annotation_key3, "")).strip()
-    radio_ex  = widgets.RadioButtons(
-        options=EXPLICITNESS_LABELS,
-        value=existing3 if existing3 in EXPLICITNESS_LABELS else None,
-        layout=widgets.Layout(margin="4px 0 12px 12px")
-    )
-
-    ex_box = widgets.VBox(
-        [ex_label, radio_ex],
-        layout=widgets.Layout(
-            border="1px solid #a9dfbf",
-            border_radius="6px",
-            margin="0 0 12px 0",
-            padding="8px"
+    ex_radios = {}
+    ex_cols   = {}
+    for i, lab in enumerate(LEVEL2_LABELS):
+        saved = str(row.get(annotation_key3[i], "")).strip()
+        rb = widgets.RadioButtons(
+            options=EXPLICITNESS_LABELS,
+            value=saved if saved in EXPLICITNESS_LABELS else None
         )
-    )
+        title = widgets.HTML(
+            value=f'<b style="font-family:Helvetica; color:#2c3e50">{lab}</b>'
+        )
+        ex_radios[lab] = rb
+        ex_cols[lab] = widgets.VBox(
+            [title, rb],
+            layout=widgets.Layout(
+                border="1px solid #a9dfbf", border_radius="6px",
+                padding="8px", margin="0 8px 8px 0", min_width="170px",
+                display="flex" if lab in existing2_list else "none"
+            )
+        )
+
+    ex_row = widgets.HBox(list(ex_cols.values()),
+                          layout=widgets.Layout(flex_flow="row wrap"))
+    ex_box = widgets.VBox([ex_label, ex_row], layout=widgets.Layout(
+        border="1px solid #a9dfbf", border_radius="6px",
+        margin="0 0 12px 0", padding="8px",
+        display="flex" if existing2_list else "none"))
+
+    def update_ex(change=None):
+        any_checked = False
+        for lab, cb in checkboxes.items():
+            ex_cols[lab].layout.display = "flex" if cb.value else "none"
+            if cb.value:
+                any_checked = True
+            else:
+                ex_radios[lab].value = None
+        ex_box.layout.display = "flex" if any_checked else "none"
+
+    for cb in checkboxes.values():
+        cb.observe(update_ex, names="value")
 
     conf_label = widgets.HTML(value="""
         <div style="background:#f5eef8; padding:8px 12px; border-radius:6px; margin-bottom:4px">
@@ -280,7 +306,8 @@ def _make_ui(container, sheet, rows,
     def save(b):
         level1       = radio_l1.value
         level2       = ", ".join(l for l, cb in checkboxes.items() if cb.value)
-        explicitness = radio_ex.value
+        missing     = [l for l, cb in checkboxes.items() if cb.value and not ex_radios[l].value]
+        expl_values = [ex_radios[l].value if checkboxes[l].value else "" for l in LEVEL2_LABELS]
         confidence   = radio_conf.value
 
         error = None
@@ -288,8 +315,8 @@ def _make_ui(container, sheet, rows,
             error = "⚠️  Please select a Level 1 label."
         elif not level2:
             error = "⚠️  Please select at least one Level 2 label."
-        elif not explicitness:
-            error = "⚠️  Please select an Explicitness option."
+        elif missing:
+            error = f"⚠️  Please select an option for: {', '.join(missing)}"
         elif not confidence:
             error = "⚠️  Please select your Annotator Confidence."
 
@@ -300,14 +327,15 @@ def _make_ui(container, sheet, rows,
             return
 
         sheet_row = current_ref[0] + 2
-        sheet.update_cell(sheet_row, ANNOTATION_COL,  level1)
-        sheet.update_cell(sheet_row, ANNOTATION_COL2, level2)
-        sheet.update_cell(sheet_row, ANNOTATION_COL3, explicitness)
-        sheet.update_cell(sheet_row, ANNOTATION_COL4, confidence)
+        first_cell = rowcol_to_a1(sheet_row, ANNOTATION_COL)
+        last_cell  = rowcol_to_a1(sheet_row, ANNOTATION_COL4)
+        sheet.update(values=[[level1, level2] + expl_values + [confidence]],
+        range_name=f"{first_cell}:{last_cell}")
 
         rows[current_ref[0]][annotation_key]  = level1
         rows[current_ref[0]][annotation_key2] = level2
-        rows[current_ref[0]][annotation_key3] = explicitness
+        for i, v in enumerate(expl_values):
+            rows[current_ref[0]][annotation_key3[i]] = v
         rows[current_ref[0]][annotation_key4] = confidence
 
         go_next()
