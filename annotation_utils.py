@@ -4,7 +4,7 @@ from gspread.utils import rowcol_to_a1
 
 LEVEL1_LABELS       = ["Mental health", "Physical health", "Environmental/Life", "Social", "Other"]
 LEVEL2_LABELS       = ["seeking information", "seeking emotional support", "seeking experienced matched support", "help giving", "no support request"]
-NO_EXPLICITNESS = ["help giving"]
+NO_EXPLICITNESS = ["no support request"]
 EXPLICITNESS_LABELS = ["Explicit request", "Implicit request", "Not identifiable"]
 CONFIDENCE_LABELS   = ["Low", "Medium", "High"]
 
