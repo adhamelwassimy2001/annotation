@@ -4,6 +4,7 @@ from gspread.utils import rowcol_to_a1
 
 LEVEL1_LABELS       = ["Mental health", "Physical health", "Environmental/Life", "Social", "Other"]
 LEVEL2_LABELS       = ["seeking information", "seeking emotional support", "seeking experienced matched support", "help giving", "no support request"]
+NO_EXPLICITNESS = ["help giving"]
 EXPLICITNESS_LABELS = ["Explicit request", "Implicit request", "Not identifiable"]
 CONFIDENCE_LABELS   = ["Low", "Medium", "High"]
 
@@ -196,7 +197,7 @@ def _make_ui(container, sheet, rows,
             value=saved if saved in EXPLICITNESS_LABELS else None
         )
         title = widgets.HTML(
-            value=f'<b style="font-family:Helvetica; color:#2c3e50">{lab}</b>'
+            value=f'<div style="background:#eafaf1; padding:4px 10px; border-radius:6px; margin-bottom:4px"><b style="font-family:Helvetica; color:#1b4332">{lab}</b></div>'
         )
         ex_radios[lab] = rb
         ex_cols[lab] = widgets.VBox(
@@ -204,7 +205,7 @@ def _make_ui(container, sheet, rows,
             layout=widgets.Layout(
                 border="1px solid #a9dfbf", border_radius="6px",
                 padding="8px", margin="0 8px 8px 0", min_width="170px",
-                display="flex" if lab in existing2_list else "none"
+                display="flex" if (lab in existing2_list and lab not in NO_EXPLICITNESS) else "none"
             )
         )
 
@@ -213,17 +214,18 @@ def _make_ui(container, sheet, rows,
     ex_box = widgets.VBox([ex_label, ex_row], layout=widgets.Layout(
         border="1px solid #a9dfbf", border_radius="6px",
         margin="0 0 12px 0", padding="8px",
-        display="flex" if existing2_list else "none"))
+        display="flex" if any(l not in NO_EXPLICITNESS for l in existing2_list) else "none"))
 
     def update_ex(change=None):
-        any_checked = False
+        any_shown = False
         for lab, cb in checkboxes.items():
-            ex_cols[lab].layout.display = "flex" if cb.value else "none"
-            if cb.value:
-                any_checked = True
+            show = cb.value and lab not in NO_EXPLICITNESS
+            ex_cols[lab].layout.display = "flex" if show else "none"
+            if show:
+                any_shown = True
             else:
                 ex_radios[lab].value = None
-        ex_box.layout.display = "flex" if any_checked else "none"
+        ex_box.layout.display = "flex" if any_shown else "none"
 
     for cb in checkboxes.values():
         cb.observe(update_ex, names="value")
@@ -306,8 +308,9 @@ def _make_ui(container, sheet, rows,
     def save(b):
         level1       = radio_l1.value
         level2       = ", ".join(l for l, cb in checkboxes.items() if cb.value)
-        missing     = [l for l, cb in checkboxes.items() if cb.value and not ex_radios[l].value]
-        expl_values = [ex_radios[l].value if checkboxes[l].value else "" for l in LEVEL2_LABELS]
+        eligible    = [l for l, cb in checkboxes.items() if cb.value and l not in NO_EXPLICITNESS]
+        missing     = [l for l in eligible if not ex_radios[l].value]
+        expl_values = [ex_radios[l].value if l in eligible else "" for l in LEVEL2_LABELS]
         confidence   = radio_conf.value
 
         error = None
