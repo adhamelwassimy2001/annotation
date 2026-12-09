@@ -15,7 +15,7 @@ EXPL_START_COL = 5
 ANNOTATION_COL4 = 10   
 
 ANNOTATOR_SHEETS = {
-    "adhamcr80@gmail.com":   "https://docs.google.com/spreadsheets/d/1goNlaSWEGbMFQ0PoeBwfgtjDG5j97kqqVNu-timMPpA/edit?gid=229651070#gid=229651070",
+    "adhamcr80@gmail.com":   "https://docs.google.com/spreadsheets/d/1yCjM2mD4tdPhAvdMHYEj6J05OsZQ2B07qRwo2yfavUk/edit?gid=1271897301#gid=1271897301",
     "kerstyn@tellmi.help":   "https://docs.google.com/spreadsheets/d/1iJOVG-a1BcRK27VBgWLt2J5BPkHaflNwtwyNirYJ81c/edit?gid=1378083309#gid=1378083309",
     "kieran@tellmi.help":    "https://docs.google.com/spreadsheets/d/1jLSWEm22u4KbeCDvX2FTd9YUxcjJNhdYLI4HCh-n280/edit?gid=1378083309#gid=1378083309",
     "jack@tellmi.help":    "https://docs.google.com/spreadsheets/d/1I3cxRbDhiMjGU82QKSIuzrhMjjrptIspsVDcYp3dnfc/edit?gid=1378083309#gid=1378083309",
