@@ -15,11 +15,14 @@ EXPL_START_COL = 5
 ANNOTATION_COL4 = 10   
 
 ANNOTATOR_SHEETS = {
-    "adhamcr80@gmail.com":   "https://docs.google.com/spreadsheets/d/1yCjM2mD4tdPhAvdMHYEj6J05OsZQ2B07qRwo2yfavUk/edit?gid=1271897301#gid=1271897301",
-    "kerstyn@tellmi.help":   "https://docs.google.com/spreadsheets/d/1iJOVG-a1BcRK27VBgWLt2J5BPkHaflNwtwyNirYJ81c/edit?gid=1378083309#gid=1378083309",
-    "kieran@tellmi.help":    "https://docs.google.com/spreadsheets/d/1jLSWEm22u4KbeCDvX2FTd9YUxcjJNhdYLI4HCh-n280/edit?gid=1378083309#gid=1378083309",
-    "jack@tellmi.help":    "https://docs.google.com/spreadsheets/d/1I3cxRbDhiMjGU82QKSIuzrhMjjrptIspsVDcYp3dnfc/edit?gid=1378083309#gid=1378083309",
-    "suzi@tellmi.help":    "https://docs.google.com/spreadsheets/d/1vPiWBG6ufmvUkDvXBHZ3DqE8ABnBKybmdS8wuGU_rkQ/edit?gid=1378083309#gid=1378083309",
+    "izzysen01@icloud.com":   "https://docs.google.com/spreadsheets/d/15gCzdh4nFh8wQqV9uyEM7hTnx_7Qov2B8t8XHHSRD00/edit?gid=1113246356#gid=1113246356",
+    "amberheaynn@gmail.com":   "https://docs.google.com/spreadsheets/d/1goNlaSWEGbMFQ0PoeBwfgtjDG5j97kqqVNu-timMPpA/edit?gid=229651070#gid=229651070",
+    "harrietsoper2007@gmail.com": "https://docs.google.com/spreadsheets/d/1I40s2QkZAKldjtI2t9AaP-5jkBZJhGqMWWXlSKVF78Y/edit?gid=2090053598#gid=2090053598",
+    "hkittyching@gmail.com": "https://docs.google.com/spreadsheets/d/1F6BCkgWllCCWEgaPhD78R2ukzO8xhlPBz95XR2NOSOY/edit?gid=147903632#gid=147903632",
+    "greanfunnell@gmail.com": "https://docs.google.com/spreadsheets/d/1TOcaOU-OHkTuuMh1_JC2L4gxTi_pE492Tx4e_ALYlpo/edit?gid=45445693#gid=45445693",
+    "akaalsimar.kaur@gmail.com": "https://docs.google.com/spreadsheets/d/1XIKIvqeFEUqrl65Xv_fStgsYq7s6zC7Y_lvBN5LmgCA/edit?gid=1290981424#gid=1290981424",
+    "michael.actolentino@gmail.com": "https://docs.google.com/spreadsheets/d/11w9Tj2xWkWxiKwD4wrW6IJMKEZ1Xcadvg-XiyRLoDBw/edit?gid=782004913#gid=782004913",
+    "katherinemaduagwu73@gmail.com": "https://docs.google.com/spreadsheets/d/1V_UFnNdbcwhG0h_PbImR-guT_03CTEfKt8SjB2RPkNA/edit?gid=56166252#gid=56166252",
 }
 
 def find_resume_index(rows, annotation_key):
