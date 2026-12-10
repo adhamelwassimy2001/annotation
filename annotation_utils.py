@@ -16,6 +16,7 @@ ANNOTATION_COL4 = 10
 
 ANNOTATOR_SHEETS = {
     "izzysen01@icloud.com":   "https://docs.google.com/spreadsheets/d/15gCzdh4nFh8wQqV9uyEM7hTnx_7Qov2B8t8XHHSRD00/edit?gid=1113246356#gid=1113246356",
+    "izzysen33@gmail.com": "https://docs.google.com/spreadsheets/d/15gCzdh4nFh8wQqV9uyEM7hTnx_7Qov2B8t8XHHSRD00/edit?gid=1113246356#gid=1113246356",
     "amberheaynn@gmail.com":   "https://docs.google.com/spreadsheets/d/1goNlaSWEGbMFQ0PoeBwfgtjDG5j97kqqVNu-timMPpA/edit?gid=229651070#gid=229651070",
     "harrietsoper2007@gmail.com": "https://docs.google.com/spreadsheets/d/1I40s2QkZAKldjtI2t9AaP-5jkBZJhGqMWWXlSKVF78Y/edit?gid=2090053598#gid=2090053598",
     "hkittyching@gmail.com": "https://docs.google.com/spreadsheets/d/1F6BCkgWllCCWEgaPhD78R2ukzO8xhlPBz95XR2NOSOY/edit?gid=147903632#gid=147903632",
