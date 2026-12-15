@@ -24,6 +24,8 @@ ANNOTATOR_SHEETS = {
     "akaalsimar.kaur@gmail.com": "https://docs.google.com/spreadsheets/d/1XIKIvqeFEUqrl65Xv_fStgsYq7s6zC7Y_lvBN5LmgCA/edit?gid=1290981424#gid=1290981424",
     "michael.actolentino@gmail.com": "https://docs.google.com/spreadsheets/d/11w9Tj2xWkWxiKwD4wrW6IJMKEZ1Xcadvg-XiyRLoDBw/edit?gid=782004913#gid=782004913",
     "katherinemaduagwu73@gmail.com": "https://docs.google.com/spreadsheets/d/1V_UFnNdbcwhG0h_PbImR-guT_03CTEfKt8SjB2RPkNA/edit?gid=56166252#gid=56166252",
+    "snehaashish887@gmail.com": "https://docs.google.com/spreadsheets/d/1P8yiZhO5t00y5ybW9H00jN7YohjfAO2nNj1nEcwyrPc/edit?gid=371402872#gid=371402872",
+    "marcusrashford891@gmail.com": "https://docs.google.com/spreadsheets/d/1U8o7c9AQQRckYWyFf4tH-8oYzmV74xJpIGsJSOOgsUI/edit?gid=1723427786#gid=1723427786",
 }
 
 def find_resume_index(rows, annotation_key):
